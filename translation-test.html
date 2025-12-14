@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Translation Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 10px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; font-size: 14px; margin: 10px 0; }
+        .result { padding: 10px; background: #f0f0f0; margin: 10px 0; }
+        #translated-content { color: green; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Translation Module Test</h1>
+    
+    <div class="test-section">
+        <h2>Test 1: Single Word Translation</h2>
+        <p>Original: <strong>Welcome</strong></p>
+        <button onclick="testSingleWord()">Translate to Filipino</button>
+        <div class="result" id="test1-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 2: Sentence Translation</h2>
+        <p>Original: <strong>Good morning everyone</strong></p>
+        <button onclick="testSentence()">Translate to Filipino</button>
+        <div class="result" id="test2-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 3: API Health Check</h2>
+        <button onclick="testAPIHealth()">Check API Status</button>
+        <div class="result" id="test3-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 4: Page Text Extraction</h2>
+        <button onclick="testPageExtraction()">Extract Page Text</button>
+        <div class="result" id="test4-result"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:8000';
+        
+        async function testSingleWord() {
+            console.log('Testing single word translation...');
+            const result = document.getElementById('test1-result');
+            try {
+                const response = await fetch(`${API_URL}/send`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: 'Welcome', target_lang: 'fil' })
+                });
+                const data = await response.json();
+                console.log('Response:', data);
+                const translation = data.message?.translation || data.translation;
+                result.innerHTML = `<strong>Success!</strong><br>Translated to: ${translation}`;
+            } catch (error) {
+                result.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                console.error(error);
+            }
+        }
+        
+        async function testSentence() {
+            console.log('Testing sentence translation...');
+            const result = document.getElementById('test2-result');
+            try {
+                const response = await fetch(`${API_URL}/send`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: 'Good morning everyone', target_lang: 'fil' })
+                });
+                const data = await response.json();
+                console.log('Response:', data);
+                const translation = data.message?.translation || data.translation;
+                result.innerHTML = `<strong>Success!</strong><br>Translated to: ${translation}`;
+            } catch (error) {
+                result.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                console.error(error);
+            }
+        }
+        
+        async function testAPIHealth() {
+            console.log('Checking API health...');
+            const result = document.getElementById('test3-result');
+            try {
+                const response = await fetch(`${API_URL}/languages`);
+                const data = await response.json();
+                console.log('Languages response:', data);
+                result.innerHTML = `<strong>✓ API is healthy!</strong><br>Languages: ${JSON.stringify(data)}`;
+            } catch (error) {
+                result.innerHTML = `<strong>✗ API Error:</strong> ${error.message}`;
+                console.error(error);
+            }
+        }
+        
+        function testPageExtraction() {
+            console.log('Extracting page text...');
+            const result = document.getElementById('test4-result');
+            const walker = document.createTreeWalker(
+                document.body,
+                NodeFilter.SHOW_TEXT,
+                null,
+                false
+            );
+            
+            let node;
+            const texts = [];
+            while (node = walker.nextNode()) {
+                const text = node.textContent.trim();
+                if (text.length > 5 && text.length < 200) {
+                    texts.push(text);
+                }
+            }
+            
+            result.innerHTML = `<strong>Found ${texts.length} text segments</strong><br><pre>${texts.slice(0, 5).join('\n')}</pre>`;
+        }
+        
+        window.addEventListener('load', () => {
+            console.log('Test page loaded');
+            document.getElementById('test3-result').innerHTML = 'Click "Check API Status" button';
+        });
+    </script>
+</body>
+</html>
